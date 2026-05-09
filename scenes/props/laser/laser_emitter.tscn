@@ -1,9 +1,12 @@
-[gd_scene load_steps=24 format=3 uid="uid://cddoeo7hk8soa"]
+[gd_scene load_steps=27 format=3 uid="uid://cddoeo7hk8soa"]
 
 [ext_resource type="Script" path="res://scenes/props/laser/laser_emitter.gd" id="1_ulyr4"]
 [ext_resource type="Script" path="res://components/damage_area.gd" id="1_uuolf"]
+[ext_resource type="AudioStream" uid="uid://dn4jbi0bkrmcr" path="res://assets/audio/sfx/laser_emitter_loop_sfx.wav" id="2_mytyu"]
 [ext_resource type="Texture2D" uid="uid://btfnobkc241aa" path="res://assets/sprites/laser_beam.svg" id="3_eef70"]
 [ext_resource type="Texture2D" uid="uid://n3mrskk41eyb" path="res://assets/sprites/laser_effects.svg" id="4_1njyq"]
+[ext_resource type="Script" path="res://components/audio_source_visualizer.gd" id="6_dmpsf"]
+[ext_resource type="AudioStream" uid="uid://bvh8csp86tjqr" path="res://assets/audio/sfx/laser_impact_loop_sfx.wav" id="7_xtrfq"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_swxfd"]
 size = Vector2(24, 1000)
@@ -173,8 +176,9 @@ animations = [{
 "speed": 7.0
 }]
 
-[node name="LaserEmitter" type="Node2D"]
+[node name="LaserEmitter" type="Node2D" node_paths=PackedStringArray("audio_sources")]
 script = ExtResource("1_ulyr4")
+audio_sources = [NodePath("Visuals/EmitterSprite2D/SFXPlayer2D"), NodePath("Visuals/ImpactSprite2D/SFXPlayer2D")]
 
 [node name="DamageArea" type="Area2D" parent="."]
 z_index = 1000
@@ -219,6 +223,20 @@ sprite_frames = SubResource("SpriteFrames_j6fty")
 animation = &"active"
 autoplay = "active"
 
+[node name="SFXPlayer2D" type="AudioStreamPlayer2D" parent="Visuals/EmitterSprite2D"]
+position = Vector2(0, -96)
+scale = Vector2(4, 4)
+stream = ExtResource("2_mytyu")
+volume_db = -10.0
+autoplay = true
+max_distance = 1000.0
+attenuation = 2.0
+bus = &"SFX"
+
+[node name="AudioSourceVisualizerComponent" type="Node2D" parent="Visuals/EmitterSprite2D/SFXPlayer2D" node_paths=PackedStringArray("target")]
+script = ExtResource("6_dmpsf")
+target = NodePath("..")
+
 [node name="ImpactSprite2D" type="AnimatedSprite2D" parent="Visuals"]
 unique_name_in_owner = true
 position = Vector2(0, 1008)
@@ -227,3 +245,16 @@ sprite_frames = SubResource("SpriteFrames_0rqsy")
 animation = &"active"
 autoplay = "active"
 offset = Vector2(0, -96)
+
+[node name="SFXPlayer2D" type="AudioStreamPlayer2D" parent="Visuals/ImpactSprite2D"]
+scale = Vector2(4, 4)
+stream = ExtResource("7_xtrfq")
+volume_db = -10.0
+autoplay = true
+max_distance = 1400.0
+attenuation = 1.6
+bus = &"SFX"
+
+[node name="AudioSourceVisualizerComponent" type="Node2D" parent="Visuals/ImpactSprite2D/SFXPlayer2D" node_paths=PackedStringArray("target")]
+script = ExtResource("6_dmpsf")
+target = NodePath("..")

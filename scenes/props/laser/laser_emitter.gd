@@ -3,6 +3,9 @@ class_name LaserEmitter
 
 @export var max_length: float = 1000
 
+@export_group("References")
+@export var audio_sources: Array[AudioStreamPlayer2D]
+
 @onready var raycast: RayCast2D = %RayCast2D
 @onready var collision_shape: CollisionShape2D = %CollisionShape2D
 
@@ -83,12 +86,16 @@ func _update_visuals() -> void:
 func _update_physics() -> void:
 	collision_shape.shape.size.y = _current_length
 
+
 func _update_laser() -> void:
 	if _active:
 		beam_sprite.show()
 		impact_sprite.show()
 
 		emitter_sprite.play("active")
+
+		for audio_source: AudioStreamPlayer2D in audio_sources:
+			audio_source.play(randf() * audio_source.stream.get_length())
 		
 		collision_shape.disabled = false
 	else:
@@ -96,5 +103,8 @@ func _update_laser() -> void:
 		impact_sprite.hide()
 
 		emitter_sprite.play("off")
+
+		for audio_source: AudioStreamPlayer2D in audio_sources:
+			audio_source.stop()
 		
 		collision_shape.disabled = true
